@@ -1,0 +1,16 @@
+{
+  "name": "plane-tracker-dashboard",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Plane Tracker TV Dashboard - live flights overhead your home. Deployed on Railway.",
+  "scripts": {
+    "install:all": "npm install --prefix backend && npm install --prefix frontend",
+    "build": "npm install --prefix backend && npm install --prefix frontend && npm run build --prefix frontend && npm run build:backend --prefix backend",
+    "start": "npm start --prefix backend",
+    "dev:backend": "npm run dev --prefix backend",
+    "dev:frontend": "npm run dev --prefix frontend"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}

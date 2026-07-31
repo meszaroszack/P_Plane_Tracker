@@ -1,0 +1,325 @@
+/* TV-friendly dark theme. Base font size is bumped so 1080p/4K reads well. */
+:root {
+  --bg: #0b1020;
+  --bg-elev: #131a33;
+  --bg-panel: #0f1530;
+  --text: #e6ecff;
+  --text-dim: #96a1c4;
+  --accent: #4ea1ff;
+  --accent-2: #7cd3ff;
+  --good: #3ddc84;
+  --warn: #ffb84d;
+  --err: #ff5a6a;
+  --low: #3ddc84;
+  --mid: #ffe066;
+  --high: #7cd3ff;
+  --row-hover: rgba(255, 255, 255, 0.04);
+  --border: rgba(255, 255, 255, 0.08);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  margin: 0;
+  padding: 0;
+  height: 100%;
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'Inter', 'Roboto', system-ui, -apple-system, Segoe UI, sans-serif;
+  font-size: 18px;
+  line-height: 1.4;
+  -webkit-font-smoothing: antialiased;
+}
+
+.app {
+  display: grid;
+  grid-template-rows: auto 1fr;
+  height: 100vh;
+  width: 100vw;
+  overflow: hidden;
+}
+
+.top-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 24px;
+  background: linear-gradient(180deg, #101636 0%, #0b1020 100%);
+  border-bottom: 1px solid var(--border);
+  gap: 20px;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-weight: 700;
+  font-size: 22px;
+  letter-spacing: 0.5px;
+}
+
+.brand .dot {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--accent);
+  box-shadow: 0 0 12px var(--accent);
+}
+
+.status {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  font-size: 16px;
+  color: var(--text-dim);
+}
+
+.status .badge {
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-weight: 600;
+  font-size: 13px;
+  letter-spacing: 0.4px;
+  text-transform: uppercase;
+}
+.badge.stable {
+  background: rgba(61, 220, 132, 0.15);
+  color: var(--good);
+}
+.badge.stale {
+  background: rgba(255, 184, 77, 0.15);
+  color: var(--warn);
+}
+.badge.error {
+  background: rgba(255, 90, 106, 0.15);
+  color: var(--err);
+}
+
+.body {
+  display: grid;
+  grid-template-columns: 1.7fr 1fr;
+  min-height: 0;
+}
+
+@media (max-width: 900px) {
+  .body {
+    grid-template-columns: 1fr;
+    grid-template-rows: 55% 45%;
+  }
+}
+
+.map-wrap {
+  position: relative;
+  background: #0a1128;
+  min-height: 0;
+  min-width: 0;
+}
+.leaflet-container {
+  height: 100%;
+  width: 100%;
+  background: #0a1128;
+}
+
+.flight-list {
+  border-left: 1px solid var(--border);
+  background: var(--bg-panel);
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.flight-list header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 20px;
+  border-bottom: 1px solid var(--border);
+  font-weight: 600;
+  letter-spacing: 0.4px;
+  color: var(--text-dim);
+  text-transform: uppercase;
+  font-size: 13px;
+}
+
+.flight-list .count {
+  color: var(--accent-2);
+  font-weight: 700;
+}
+
+.flight-scroll {
+  overflow-y: auto;
+  flex: 1;
+}
+
+.flight-row {
+  display: grid;
+  grid-template-columns: 1.2fr 1.6fr 1fr;
+  align-items: center;
+  padding: 12px 20px;
+  border-bottom: 1px solid var(--border);
+  gap: 8px;
+}
+.flight-row:hover {
+  background: var(--row-hover);
+}
+
+.flight-row .id {
+  font-weight: 700;
+  font-size: 18px;
+}
+.flight-row .airline {
+  color: var(--text-dim);
+  font-size: 13px;
+  margin-top: 2px;
+}
+
+.flight-row .route {
+  color: var(--text);
+  font-size: 15px;
+}
+.flight-row .route .arrow {
+  color: var(--text-dim);
+  margin: 0 6px;
+}
+.flight-row .meta {
+  color: var(--text-dim);
+  font-size: 13px;
+  margin-top: 2px;
+}
+
+.flight-row .stats {
+  text-align: right;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.flight-row .stats .dist {
+  font-weight: 700;
+  font-size: 18px;
+  color: var(--accent-2);
+}
+.flight-row .stats .alt {
+  font-size: 14px;
+}
+.flight-row .stats .spd {
+  font-size: 12px;
+  color: var(--text-dim);
+}
+
+.flight-row.alt-low .id .band {
+  color: var(--low);
+}
+.flight-row.alt-mid .id .band {
+  color: var(--mid);
+}
+.flight-row.alt-high .id .band {
+  color: var(--high);
+}
+.band {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  margin-right: 8px;
+  background: currentColor;
+  box-shadow: 0 0 6px currentColor;
+  vertical-align: middle;
+}
+
+.empty {
+  padding: 40px 20px;
+  text-align: center;
+  color: var(--text-dim);
+}
+
+.plane-icon {
+  width: 30px;
+  height: 30px;
+  color: var(--accent-2);
+  filter: drop-shadow(0 0 4px rgba(124, 211, 255, 0.6));
+}
+
+.location-modal {
+  position: absolute;
+  inset: 0;
+  background: rgba(11, 16, 32, 0.85);
+  backdrop-filter: blur(6px);
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.location-modal .card {
+  background: var(--bg-elev);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 28px 32px;
+  min-width: 320px;
+  max-width: 460px;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+}
+.location-modal h2 {
+  margin: 0 0 6px;
+  font-size: 22px;
+}
+.location-modal p {
+  margin: 0 0 18px;
+  color: var(--text-dim);
+  font-size: 14px;
+}
+.location-modal label {
+  display: block;
+  font-size: 12px;
+  color: var(--text-dim);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  margin-bottom: 4px;
+}
+.location-modal input {
+  width: 100%;
+  padding: 10px 12px;
+  border-radius: 6px;
+  border: 1px solid var(--border);
+  background: var(--bg);
+  color: var(--text);
+  font-size: 16px;
+  margin-bottom: 14px;
+  font-family: inherit;
+}
+.location-modal .row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+.location-modal button {
+  padding: 10px 18px;
+  font-size: 16px;
+  border-radius: 6px;
+  border: 0;
+  background: var(--accent);
+  color: white;
+  font-weight: 600;
+  cursor: pointer;
+}
+.location-modal button.secondary {
+  background: transparent;
+  border: 1px solid var(--border);
+  color: var(--text-dim);
+}
+.location-modal .actions {
+  display: flex;
+  gap: 10px;
+  justify-content: flex-end;
+}
+
+.leaflet-popup-content-wrapper {
+  background: var(--bg-elev) !important;
+  color: var(--text) !important;
+}
+.leaflet-popup-tip {
+  background: var(--bg-elev) !important;
+}

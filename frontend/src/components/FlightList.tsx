@@ -60,18 +60,19 @@ export default function FlightList({ flights, onSelect }: Props) {
                 )}
               </div>
               <div>
-                {modelLine ? (
-                  <div className="route" style={{ fontSize: 14 }}>{modelLine}</div>
-                ) : hasRoute ? (
+                {hasRoute ? (
                   <div className="route">
                     <span>{f.origin || '—'}</span>
                     <span className="arrow">→</span>
                     <span>{f.destination || '—'}</span>
                   </div>
+                ) : modelLine ? (
+                  <div className="route" style={{ fontSize: 14, color: 'var(--text-dim)' }}>route —</div>
                 ) : (
-                  <div className="route" style={{ color: 'var(--text-dim)' }}>Aircraft —</div>
+                  <div className="route" style={{ color: 'var(--text-dim)' }}>route —</div>
                 )}
                 <div className="meta">
+                  {modelLine && <span style={{ color: 'var(--text)' }}>{modelLine} · </span>}
                   {cardinal(f.headingDegrees)}
                   {f.headingDegrees != null && ` · ${Math.round(f.headingDegrees)}°`}
                   {trend}

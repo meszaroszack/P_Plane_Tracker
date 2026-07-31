@@ -1,6 +1,7 @@
 import { Router, Request, Response } from 'express';
 import { waterfallProvider } from '../apiClient';
 import { config } from '../utils/config';
+import { enrichRoutes } from '../utils/routeLookup';
 import { Flight, FlightsResponse, HomeLocation } from '../types';
 
 /**
@@ -58,6 +59,23 @@ router.get('/', async (req: Request, res: Response) => {
     const flights = await provider.fetchFlightsNear(home);
     const actualProvider =
       (provider as any).lastProvider || provider.name;
+    // Enrich with origin/destination when the ADS-B feed didn't provide it.
+    // Only look up flights inside the radius to keep the lookup batch small.
+    const missingRoute = flights.filter(
+      (f) => f.withinRadius && (!f.origin || !f.destination) && f.callsign,
+    );
+    if (missingRoute.length > 0) {
+      try {
+        // Bounded to 3 s total so a slow route service can never delay the
+        // main response — flights will still render, just without origin/dest.
+        await Promise.race([
+          enrichRoutes(missingRoute),
+          new Promise<void>((r) => setTimeout(r, 3000)),
+        ]);
+      } catch {
+        // Fail-open: origin/destination just stay null.
+      }
+    }
     cache.set(key, { fetchedAt: now, flights, provider: actualProvider });
     lastSuccess = { at: now, provider: actualProvider };
     const body: FlightsResponse = {

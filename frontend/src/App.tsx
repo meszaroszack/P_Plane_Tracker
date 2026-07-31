@@ -5,6 +5,7 @@ import StatusBar from './components/StatusBar';
 import LocationSetup from './components/LocationSetup';
 import FlightDetails from './components/FlightDetails';
 import HallOfFame from './components/HallOfFame';
+import SkyCompass from './components/SkyCompass';
 import type { Flight, FlightsResponse, HomeLocation } from './types';
 import { installAudioUnlockOnce, playPing, unlockAudio } from './audio';
 import { computeApproach } from './utils';
@@ -49,6 +50,8 @@ export default function App() {
   const [loading, setLoading] = useState(false);
   const [showLocation, setShowLocation] = useState(false);
   const [showLogbook, setShowLogbook] = useState(false);
+  const [showSkyCompass, setShowSkyCompass] = useState(false);
+  const [skyPinnedId, setSkyPinnedId] = useState<string | null>(null);
   const [selected, setSelected] = useState<Flight | null>(null);
   const [soundEnabled, setSoundEnabled] = useState<boolean>(() => loadStoredBool(SOUND_KEY, true));
   const [voiceEnabled, setVoiceEnabledState] = useState<boolean>(() => loadStoredBool(VOICE_KEY, false));
@@ -229,6 +232,7 @@ export default function App() {
         onToggleVoice={toggleVoice}
         voiceSupported={isVoiceSupported()}
         onOpenLogbook={() => setShowLogbook(true)}
+        onOpenSkyCompass={() => setShowSkyCompass(true)}
       />
       <div className="body">
         {home ? (
@@ -236,7 +240,19 @@ export default function App() {
         ) : (
           <div className="map-wrap" />
         )}
-        <FlightList flights={data?.flights ?? []} home={home} onSelect={setSelected} />
+        <FlightList
+          flights={data?.flights ?? []}
+          home={home}
+          onSelect={(f) => {
+            // If sky compass is open, tapping a plane pins it as the target
+            // instead of opening the details modal.
+            if (showSkyCompass) {
+              setSkyPinnedId(f.id);
+            } else {
+              setSelected(f);
+            }
+          }}
+        />
       </div>
 
       {brandNewFlight && (
@@ -273,6 +289,15 @@ export default function App() {
       )}
       {showLogbook && (
         <HallOfFame version={sightingsVersion} onClose={() => setShowLogbook(false)} onCleared={() => setSightingsVersion((v) => v + 1)} />
+      )}
+      {showSkyCompass && home && (
+        <SkyCompass
+          flights={data?.flights ?? []}
+          home={home}
+          pinnedFlightId={skyPinnedId}
+          onClose={() => { setShowSkyCompass(false); setSkyPinnedId(null); }}
+          onUnpin={() => setSkyPinnedId(null)}
+        />
       )}
       <FlightDetails flight={selected} onClose={() => setSelected(null)} />
     </div>

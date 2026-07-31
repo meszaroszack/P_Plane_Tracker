@@ -12,6 +12,7 @@ interface Props {
   onToggleVoice: () => void;
   voiceSupported: boolean;
   onOpenLogbook: () => void;
+  onOpenSkyCompass: () => void;
 }
 
 const QUICK_RADII = [2, 5, 10, 25, 50];
@@ -36,6 +37,7 @@ export default function StatusBar({
   onToggleVoice,
   voiceSupported,
   onOpenLogbook,
+  onOpenSkyCompass,
 }: Props) {
   let badgeClass = 'badge stable';
   let badgeText = 'STABLE';
@@ -115,6 +117,18 @@ export default function StatusBar({
             {voiceEnabled ? '🎙️ Voice' : '🎙️ Voice'}
           </button>
         )}
+        <button
+          onClick={onOpenSkyCompass}
+          title="Sky Compass: find planes in the sky from your fixed location"
+          style={{
+            ...iconButtonBase,
+            background: 'rgba(61, 220, 132, 0.12)',
+            color: 'var(--good)',
+            fontWeight: 700,
+          }}
+        >
+          🧭 Sky Compass
+        </button>
         <button
           onClick={onOpenLogbook}
           title="Aircraft logbook: every unique tail that's flown over your house"

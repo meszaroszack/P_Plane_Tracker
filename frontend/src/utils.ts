@@ -123,3 +123,75 @@ export function formatEta(seconds: number): string {
   if (m < 10) return `${m}m ${rem}s`;
   return `${m}m`;
 }
+
+// ---------------------------------------------------------------
+// Sky-position geometry — where to LOOK from a fixed observer.
+//
+// Given a plane's lat/lng/altitude and the observer's lat/lng,
+// compute:
+//   - bearing: compass direction to face (0=N, 90=E, ...)
+//   - elevation: tilt angle above horizon (0=level, 90=straight up)
+//   - groundDistanceMiles: horizontal ground-track distance
+//   - slantDistanceMiles: line-of-sight distance (includes altitude)
+//
+// Uses the same flat-earth approximation as computeApproach() — well
+// under 1 % error inside a 50 mi radius, which is our operating range.
+// ---------------------------------------------------------------
+
+export interface SkyPosition {
+  bearingDeg: number;          // 0=N, 90=E, 180=S, 270=W
+  cardinal: string;            // "NE", "WSW", ...
+  elevationDeg: number;        // 0 = horizon, 90 = zenith
+  groundDistanceMiles: number;
+  slantDistanceMiles: number;
+}
+
+const FT_TO_MI = 1 / 5280;
+
+function cardinal16Local(bearing: number): string {
+  const dirs = [
+    'N', 'NNE', 'NE', 'ENE',
+    'E', 'ESE', 'SE', 'SSE',
+    'S', 'SSW', 'SW', 'WSW',
+    'W', 'WNW', 'NW', 'NNW',
+  ];
+  const idx = Math.round((((bearing % 360) + 360) % 360) / 22.5) % 16;
+  return dirs[idx];
+}
+
+export function computeSkyPosition(
+  planeLat: number,
+  planeLng: number,
+  planeAltFt: number | null | undefined,
+  homeLat: number,
+  homeLng: number,
+): SkyPosition | null {
+  if (!isFinite(planeLat) || !isFinite(planeLng)) return null;
+
+  const MI_PER_DEG_LAT = 69.0;
+  const miPerDegLng = MI_PER_DEG_LAT * Math.cos((homeLat * Math.PI) / 180);
+  const dx = (planeLng - homeLng) * miPerDegLng; // east+
+  const dy = (planeLat - homeLat) * MI_PER_DEG_LAT; // north+
+
+  const groundDistanceMiles = Math.sqrt(dx * dx + dy * dy);
+  // Bearing 0=N, 90=E — atan2(east, north).
+  let bearingDeg = (Math.atan2(dx, dy) * 180) / Math.PI;
+  if (bearingDeg < 0) bearingDeg += 360;
+
+  const altMi = ((planeAltFt ?? 0) as number) * FT_TO_MI;
+  const elevationRad = groundDistanceMiles > 1e-6
+    ? Math.atan2(altMi, groundDistanceMiles)
+    : Math.PI / 2;
+  const elevationDeg = (elevationRad * 180) / Math.PI;
+  const slantDistanceMiles = Math.sqrt(
+    groundDistanceMiles * groundDistanceMiles + altMi * altMi,
+  );
+
+  return {
+    bearingDeg,
+    cardinal: cardinal16Local(bearingDeg),
+    elevationDeg,
+    groundDistanceMiles,
+    slantDistanceMiles,
+  };
+}

@@ -533,3 +533,144 @@ body,
     opacity: 1;
   }
 }
+
+/* --------------------------------------------------- */
+/* Sky Compass (full-screen finder)                    */
+/* --------------------------------------------------- */
+.sky-compass {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  background: rgba(6, 10, 24, 0.85);
+  backdrop-filter: blur(6px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+.sky-compass-card {
+  background: linear-gradient(180deg, #101832 0%, #0a1024 100%);
+  border: 1px solid rgba(150, 161, 196, 0.2);
+  border-radius: 14px;
+  padding: 22px 26px;
+  min-width: 460px;
+  max-width: 640px;
+  max-height: 92vh;
+  overflow-y: auto;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.6);
+}
+.sky-compass-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  margin-bottom: 18px;
+}
+.sky-title {
+  font-size: 22px;
+  font-weight: 800;
+  color: var(--text);
+  letter-spacing: 0.3px;
+}
+.sky-sub {
+  color: var(--text-dim);
+  font-size: 13px;
+  margin-top: 2px;
+}
+.sky-btn {
+  padding: 6px 12px;
+  font-size: 13px;
+}
+.sky-viz {
+  display: flex;
+  gap: 20px;
+  justify-content: center;
+  align-items: flex-end;
+  flex-wrap: wrap;
+  margin-bottom: 18px;
+}
+.compass-ring,
+.elevation-dome {
+  filter: drop-shadow(0 0 20px rgba(61, 220, 132, 0.12));
+}
+.sky-readout {
+  text-align: center;
+  padding: 14px;
+  background: rgba(61, 220, 132, 0.08);
+  border: 1px solid rgba(61, 220, 132, 0.28);
+  border-radius: 10px;
+  margin-bottom: 14px;
+}
+.sky-look {
+  font-size: 28px;
+  font-weight: 700;
+  color: var(--good);
+  letter-spacing: 0.3px;
+}
+.sky-look b {
+  color: var(--text);
+  font-size: 34px;
+}
+.sky-look-sep {
+  color: var(--text-dim);
+  margin: 0 10px;
+  font-weight: 400;
+}
+.sky-numbers {
+  color: var(--text-dim);
+  font-size: 14px;
+  margin-top: 6px;
+  display: flex;
+  justify-content: center;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+.sky-numbers b {
+  color: var(--text);
+  font-weight: 700;
+}
+.sky-numbers .closing {
+  color: var(--accent-2);
+}
+.sky-numbers .passed {
+  color: var(--text-dim);
+}
+.sky-plane {
+  display: grid;
+  grid-template-columns: 120px 1fr;
+  gap: 14px;
+  align-items: center;
+  padding: 12px;
+  background: rgba(150, 161, 196, 0.06);
+  border-radius: 8px;
+}
+.sky-plane-photo {
+  border-radius: 6px;
+  overflow: hidden;
+}
+.sky-plane-id {
+  font-size: 18px;
+  font-weight: 800;
+  color: var(--text);
+  letter-spacing: 0.3px;
+}
+.sky-plane-model {
+  color: var(--text-dim);
+  font-size: 13px;
+  margin-top: 2px;
+}
+.sky-plane-route {
+  color: var(--accent-2);
+  font-size: 14px;
+  font-weight: 600;
+  margin-top: 4px;
+}
+.sky-plane-route .arrow {
+  color: var(--text-dim);
+  margin: 0 6px;
+}
+.sky-empty {
+  text-align: center;
+  padding: 60px 20px;
+  color: var(--text-dim);
+  font-size: 16px;
+}

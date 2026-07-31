@@ -128,7 +128,9 @@ export default function HallOfFame({ onClose, onCleared, version }: Props) {
               </div>
               <div style={{ textAlign: 'right', color: 'var(--accent-2)', fontWeight: 700, fontSize: 18 }}>
                 {entry.count}
-                <div style={{ color: 'var(--text-dim)', fontSize: 10, fontWeight: 500, letterSpacing: 0.4 }}>SEEN</div>
+                <div style={{ color: 'var(--text-dim)', fontSize: 10, fontWeight: 500, letterSpacing: 0.4 }}>
+                  {entry.count === 1 ? 'VISIT' : 'VISITS'}
+                </div>
               </div>
             </div>
           ))}

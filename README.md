@@ -34,7 +34,28 @@ plane-tracker/
 
 ## Data providers
 
-### OpenSky Network (default)
+The backend uses a **waterfall**: it tries providers in order and returns the
+first one that succeeds. The default order is
+**adsb.lol → adsb.fi → OpenSky → aviationstack** (aviationstack is only in the
+list when `AVIATIONSTACK_API_KEY` is set). Set `FLIGHT_API_PROVIDER` to pin a
+specific primary; the others are still used as automatic fallbacks.
+
+### adsb.lol (default)
+
+- Endpoint: `GET https://api.adsb.lol/v2/lat/{lat}/lon/{lon}/dist/{nm}`
+- No auth. Currently unlimited rate. Community ADS-B aggregator, compatible
+  with the ADSBExchange v2 response format.
+- Native "planes near a point" query — no bbox math, no cosine corrections.
+- Reliable from Railway/datacenter IPs (OpenSky's anonymous tier often is not).
+- Origin / destination not provided (same limitation as OpenSky).
+
+### adsb.fi (backup)
+
+- Endpoint: `GET https://opendata.adsb.fi/api/v2/lat/{lat}/lon/{lon}/dist/{nm}`
+- Same response schema. Rate-limited to 1 request per second (still fine at
+  the default 12 s cache TTL).
+
+### OpenSky Network
 
 - Endpoint: `GET /states/all?lamin=…&lomin=…&lamax=…&lomax=…`
 - Auth:

@@ -1,5 +1,5 @@
 import { Router, Request, Response } from 'express';
-import { getProvider } from '../apiClient';
+import { waterfallProvider } from '../apiClient';
 import { config } from '../utils/config';
 import { Flight, FlightsResponse, HomeLocation } from '../types';
 
@@ -37,7 +37,7 @@ const router = Router();
 
 router.get('/', async (req: Request, res: Response) => {
   const home = parseHome(req);
-  const provider = getProvider();
+  const provider = waterfallProvider;
   const key = cacheKey(home, provider.name);
   const now = Date.now();
 
@@ -56,13 +56,15 @@ router.get('/', async (req: Request, res: Response) => {
 
   try {
     const flights = await provider.fetchFlightsNear(home);
-    cache.set(key, { fetchedAt: now, flights, provider: provider.name });
-    lastSuccess = { at: now, provider: provider.name };
+    const actualProvider =
+      (provider as any).lastProvider || provider.name;
+    cache.set(key, { fetchedAt: now, flights, provider: actualProvider });
+    lastSuccess = { at: now, provider: actualProvider };
     const body: FlightsResponse = {
       flights,
       updatedAt: new Date(now).toISOString(),
       stale: false,
-      provider: provider.name,
+      provider: actualProvider,
       home,
     };
     res.json(body);

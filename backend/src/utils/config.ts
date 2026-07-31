@@ -29,8 +29,10 @@ export const config = {
     longitude: num('HOME_LNG', DEFAULT_LNG),
     radiusMiles: num('HOME_RADIUS_MILES', 50),
   },
-  // Provider switch: "opensky" (default) or "aviationstack".
-  provider: str('FLIGHT_API_PROVIDER', 'opensky').toLowerCase(),
+  // Provider switch. The route always uses a waterfall (adsb.lol -> adsb.fi
+  // -> opensky -> aviationstack), but setting this pins the primary source.
+  // Options: "adsb.lol" (default), "adsb.fi", "opensky", "aviationstack".
+  provider: str('FLIGHT_API_PROVIDER', 'adsb.lol').toLowerCase(),
 
   // OpenSky OAuth2 client credentials (preferred for accounts created after
   // March 2025). Basic auth is still supported for legacy accounts.

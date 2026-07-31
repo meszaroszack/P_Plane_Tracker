@@ -431,3 +431,105 @@ body,
 .leaflet-popup-tip {
   background: var(--bg-elev) !important;
 }
+
+/* Closest-approach callouts. */
+.featured-approach {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 10px;
+  margin: -2px 0 10px;
+  background: rgba(61, 220, 132, 0.12);
+  border: 1px solid rgba(61, 220, 132, 0.35);
+  border-radius: 6px;
+  font-size: 14px;
+  color: var(--good);
+}
+.featured-approach.passed {
+  background: rgba(150, 161, 196, 0.1);
+  border-color: rgba(150, 161, 196, 0.25);
+  color: var(--text-dim);
+}
+.featured-approach b {
+  color: var(--text);
+  font-weight: 700;
+}
+.featured-approach .approach-icon {
+  font-size: 18px;
+}
+.featured-approach .approach-dist {
+  margin-left: auto;
+  font-size: 12px;
+  color: var(--text-dim);
+}
+.row-approach {
+  color: var(--good);
+  font-size: 12px;
+  margin-top: 2px;
+}
+.row-approach b {
+  color: var(--text);
+  font-weight: 700;
+}
+
+/* Brand-new-tail banner. */
+.new-tail-banner {
+  position: fixed;
+  top: 76px;
+  right: 20px;
+  z-index: 900;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 12px 16px;
+  background: linear-gradient(135deg, rgba(255, 224, 102, 0.2) 0%, rgba(255, 184, 77, 0.15) 100%);
+  border: 1px solid rgba(255, 224, 102, 0.5);
+  border-radius: 10px;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
+  cursor: pointer;
+  animation: slideInRight 0.4s ease-out;
+  max-width: 380px;
+}
+.new-tail-banner:hover {
+  background: linear-gradient(135deg, rgba(255, 224, 102, 0.28) 0%, rgba(255, 184, 77, 0.22) 100%);
+}
+.new-tail-sparkle {
+  font-size: 26px;
+  filter: drop-shadow(0 0 6px rgba(255, 224, 102, 0.6));
+}
+.new-tail-label {
+  font-size: 11px;
+  color: var(--warn);
+  letter-spacing: 0.6px;
+  text-transform: uppercase;
+  font-weight: 700;
+}
+.new-tail-id {
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--text);
+  margin-top: 2px;
+}
+.new-tail-type {
+  color: var(--text-dim);
+  font-weight: 500;
+}
+.new-tail-dismiss {
+  background: transparent;
+  border: none;
+  color: var(--text-dim);
+  font-size: 22px;
+  cursor: pointer;
+  line-height: 1;
+  padding: 0 4px;
+}
+@keyframes slideInRight {
+  from {
+    transform: translateX(20px);
+    opacity: 0;
+  }
+  to {
+    transform: translateX(0);
+    opacity: 1;
+  }
+}

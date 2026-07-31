@@ -8,11 +8,35 @@ interface Props {
   currentRadius?: number;
   soundEnabled: boolean;
   onToggleSound: () => void;
+  voiceEnabled: boolean;
+  onToggleVoice: () => void;
+  voiceSupported: boolean;
+  onOpenLogbook: () => void;
 }
 
 const QUICK_RADII = [2, 5, 10, 25, 50];
 
-export default function StatusBar({ data, loading, onEditLocation, onQuickRadius, currentRadius, soundEnabled, onToggleSound }: Props) {
+const iconButtonBase: React.CSSProperties = {
+  border: '1px solid var(--border)',
+  padding: '4px 10px',
+  borderRadius: 6,
+  cursor: 'pointer',
+  fontSize: 13,
+};
+
+export default function StatusBar({
+  data,
+  loading,
+  onEditLocation,
+  onQuickRadius,
+  currentRadius,
+  soundEnabled,
+  onToggleSound,
+  voiceEnabled,
+  onToggleVoice,
+  voiceSupported,
+  onOpenLogbook,
+}: Props) {
   let badgeClass = 'badge stable';
   let badgeText = 'STABLE';
   if (data?.error && (!data.flights || data.flights.length === 0)) {
@@ -23,9 +47,7 @@ export default function StatusBar({ data, loading, onEditLocation, onQuickRadius
     badgeText = 'STALE';
   }
 
-  const updated = data?.updatedAt
-    ? new Date(data.updatedAt).toLocaleTimeString()
-    : '—';
+  const updated = data?.updatedAt ? new Date(data.updatedAt).toLocaleTimeString() : '—';
   const provider = data?.provider ?? '—';
   const home = data?.home;
 
@@ -34,12 +56,8 @@ export default function StatusBar({ data, loading, onEditLocation, onQuickRadius
       <div className="brand">
         <span className="dot" />
         Plane Tracker
-        <span
-          style={{ color: 'var(--text-dim)', fontSize: 14, fontWeight: 400, marginLeft: 8 }}
-        >
-          {home
-            ? `${home.latitude.toFixed(3)}, ${home.longitude.toFixed(3)} · ${home.radiusMiles} mi`
-            : ''}
+        <span style={{ color: 'var(--text-dim)', fontSize: 14, fontWeight: 400, marginLeft: 8 }}>
+          {home ? `${home.latitude.toFixed(3)}, ${home.longitude.toFixed(3)} · ${home.radiusMiles} mi` : ''}
         </span>
       </div>
       <div className="status">
@@ -75,29 +93,45 @@ export default function StatusBar({ data, loading, onEditLocation, onQuickRadius
         <span className={badgeClass}>{badgeText}</span>
         <button
           onClick={onToggleSound}
-          title={soundEnabled ? 'Notification sound on' : 'Notification sound muted'}
+          title={soundEnabled ? 'Chirp on new arrivals: on' : 'Chirp on new arrivals: muted'}
           style={{
+            ...iconButtonBase,
             background: soundEnabled ? 'rgba(78,161,255,0.15)' : 'transparent',
-            border: '1px solid var(--border)',
             color: soundEnabled ? 'var(--accent-2)' : 'var(--text-dim)',
-            padding: '4px 10px',
-            borderRadius: 6,
-            cursor: 'pointer',
-            fontSize: 13,
           }}
         >
-          {soundEnabled ? '🔔 Sound' : '🔕 Muted'}
+          {soundEnabled ? '🔔 Chirp' : '🔕 Chirp'}
+        </button>
+        {voiceSupported && (
+          <button
+            onClick={onToggleVoice}
+            title={voiceEnabled ? 'ATC-style voice callouts: on' : 'ATC-style voice callouts: off'}
+            style={{
+              ...iconButtonBase,
+              background: voiceEnabled ? 'rgba(61,220,132,0.15)' : 'transparent',
+              color: voiceEnabled ? 'var(--good)' : 'var(--text-dim)',
+            }}
+          >
+            {voiceEnabled ? '🎙️ Voice' : '🎙️ Voice'}
+          </button>
+        )}
+        <button
+          onClick={onOpenLogbook}
+          title="Aircraft logbook: every unique tail that's flown over your house"
+          style={{
+            ...iconButtonBase,
+            background: 'transparent',
+            color: 'var(--text-dim)',
+          }}
+        >
+          📒 Logbook
         </button>
         <button
           onClick={onEditLocation}
           style={{
+            ...iconButtonBase,
             background: 'transparent',
-            border: '1px solid var(--border)',
             color: 'var(--text-dim)',
-            padding: '4px 10px',
-            borderRadius: 6,
-            cursor: 'pointer',
-            fontSize: 13,
           }}
         >
           Location

@@ -1,9 +1,10 @@
-import type { Flight } from '../types';
-import { altitudeBand, cardinal, displayId, formatDist, roundAlt } from '../utils';
+import type { Flight, HomeLocation } from '../types';
+import { altitudeBand, cardinal, computeApproach, displayId, formatDist, formatEta, roundAlt } from '../utils';
 import PlanePhoto from './PlanePhoto';
 
 interface Props {
   flights: Flight[];
+  home?: HomeLocation | null;
   onSelect?: (f: Flight) => void;
 }
 
@@ -16,7 +17,7 @@ interface Props {
  * PlanePhoto is lazy-loaded via IntersectionObserver, so scrolling 70+
  * aircraft stays fast.
  */
-export default function FlightList({ flights, onSelect }: Props) {
+export default function FlightList({ flights, home, onSelect }: Props) {
   const featured = flights[0];
   const rest = flights.slice(1);
   return (
@@ -45,19 +46,19 @@ export default function FlightList({ flights, onSelect }: Props) {
             <div className="featured-photo">
               <PlanePhoto flight={featured} size="large" showCredit />
             </div>
-            <FeaturedDetails f={featured} />
+            <FeaturedDetails f={featured} home={home} />
           </div>
         )}
 
         {rest.map((f) => (
-          <FlightRow key={f.id} f={f} onSelect={onSelect} />
+          <FlightRow key={f.id} f={f} home={home} onSelect={onSelect} />
         ))}
       </div>
     </aside>
   );
 }
 
-function FeaturedDetails({ f }: { f: Flight }) {
+function FeaturedDetails({ f, home }: { f: Flight; home?: HomeLocation | null }) {
   const modelLine = f.aircraftDesc || f.aircraftType;
   const airlineLine =
     f.operator ||
@@ -72,9 +73,25 @@ function FeaturedDetails({ f }: { f: Flight }) {
       : vr > 0
         ? ` ↑${Math.abs(Math.round(vr / 100)) * 100}fpm`
         : ` ↓${Math.abs(Math.round(vr / 100)) * 100}fpm`;
+  const approach = home
+    ? computeApproach(f.latitude, f.longitude, f.headingDegrees, f.speedKnots, home.latitude, home.longitude)
+    : null;
   return (
     <div className="featured-body">
       <div className="featured-badge">Nearest right now · {formatDist(f.distanceFromHomeMiles)}</div>
+      {approach && !approach.hasPassed && approach.etaSeconds < 15 * 60 && (
+        <div className="featured-approach">
+          <span className="approach-icon">→</span>
+          <span>Look <b>{approach.cardinal}</b> in <b>{formatEta(approach.etaSeconds)}</b></span>
+          <span className="approach-dist">closest pass {approach.distanceMiles.toFixed(1)} mi</span>
+        </div>
+      )}
+      {approach && approach.hasPassed && Math.abs(approach.etaSeconds) < 5 * 60 && (
+        <div className="featured-approach passed">
+          <span className="approach-icon">←</span>
+          <span>Passed {approach.cardinal} · {formatEta(Math.abs(approach.etaSeconds))} ago</span>
+        </div>
+      )}
       <div className="featured-id">
         {displayId(f)}
         {f.isMilitary && <span className="mil-badge">MIL</span>}
@@ -122,9 +139,12 @@ function FeaturedDetails({ f }: { f: Flight }) {
   );
 }
 
-function FlightRow({ f, onSelect }: { f: Flight; onSelect?: (f: Flight) => void }) {
+function FlightRow({ f, home, onSelect }: { f: Flight; home?: HomeLocation | null; onSelect?: (f: Flight) => void }) {
   const band = altitudeBand(f.altitudeFeet);
   const hasRoute = f.origin || f.destination;
+  const approach = home
+    ? computeApproach(f.latitude, f.longitude, f.headingDegrees, f.speedKnots, home.latitude, home.longitude)
+    : null;
   const airlineLine =
     f.operator ||
     (f.airline && f.flightNumber
@@ -170,6 +190,11 @@ function FlightRow({ f, onSelect }: { f: Flight; onSelect?: (f: Flight) => void 
           {f.headingDegrees != null && ` · ${Math.round(f.headingDegrees)}°`}
           {trend}
         </div>
+        {approach && !approach.hasPassed && approach.etaSeconds < 10 * 60 && (
+          <div className="row-approach">
+            look <b>{approach.cardinal}</b> in <b>{formatEta(approach.etaSeconds)}</b> · {approach.distanceMiles.toFixed(1)} mi off
+          </div>
+        )}
       </div>
       <div className="stats">
         <div className="dist">{formatDist(f.distanceFromHomeMiles)}</div>

@@ -27,6 +27,7 @@ import * as https from 'https';
 import { Flight, FlightDataProvider, HomeLocation } from '../types';
 import { config } from '../utils/config';
 import { distanceFromHome } from '../utils/distance';
+import { lookupAircraftType, lookupAirline, lookupCategory } from '../utils/lookups';
 
 // Prefer IPv4. Node undici on some Railway regions negotiates IPv6 first and
 // then hangs; forcing IPv4 makes everything reliable.
@@ -39,7 +40,8 @@ interface AdsbAircraft {
   flight?: string; // callsign, space-padded
   r?: string; // registration
   t?: string; // ICAO type code
-  desc?: string;
+  desc?: string; // human-readable model description
+  ownOp?: string; // operator name (when known)
   lat?: number;
   lon?: number;
   alt_baro?: number | 'ground';
@@ -49,6 +51,11 @@ interface AdsbAircraft {
   nav_heading?: number;
   seen?: number; // seconds since last message
   category?: string;
+  baro_rate?: number; // vertical rate, feet/minute
+  geom_rate?: number;
+  squawk?: string;
+  emergency?: string;
+  dbFlags?: number; // bitfield: bit 0 = military
 }
 
 interface AdsbResponse {
@@ -97,12 +104,7 @@ function normalize(a: AdsbAircraft, home: HomeLocation, providerName: string): F
   if (a.lat == null || a.lon == null) return null;
 
   const callsign = a.flight ? a.flight.trim() || null : null;
-  let airline: string | null = null;
-  let flightNumber: string | null = null;
-  if (callsign && /^[A-Z]{3}\d/.test(callsign)) {
-    airline = callsign.slice(0, 3);
-    flightNumber = callsign.slice(3);
-  }
+  const airlineInfo = lookupAirline(callsign);
 
   const altFt =
     a.alt_baro === 'ground'
@@ -114,12 +116,23 @@ function normalize(a: AdsbAircraft, home: HomeLocation, providerName: string): F
           : null;
 
   const distance = distanceFromHome(home, a.lat, a.lon);
+  const typeDesc =
+    (a.desc && a.desc.trim()) || lookupAircraftType(a.t) || null;
+  const category = lookupCategory(a.category);
+  const isMilitary =
+    typeof a.dbFlags === 'number' ? (a.dbFlags & 1) === 1 : false;
+  const verticalRateFpm =
+    typeof a.baro_rate === 'number'
+      ? a.baro_rate
+      : typeof a.geom_rate === 'number'
+        ? a.geom_rate
+        : null;
 
   return {
     id: `${providerName.toLowerCase()}:${a.hex ?? `${a.lat},${a.lon}`}`,
     callsign,
-    airline,
-    flightNumber,
+    airline: airlineInfo.airline,
+    flightNumber: airlineInfo.flightNumber,
     origin: null,
     destination: null,
     latitude: a.lat,
@@ -130,6 +143,16 @@ function normalize(a: AdsbAircraft, home: HomeLocation, providerName: string): F
     timestamp: new Date().toISOString(),
     distanceFromHomeMiles: Math.round(distance * 10) / 10,
     withinRadius: distance <= home.radiusMiles,
+    icao24: a.hex ?? null,
+    registration: a.r ?? null,
+    aircraftType: a.t ?? null,
+    aircraftDesc: typeDesc,
+    operator: (a.ownOp && a.ownOp.trim()) || airlineInfo.operator,
+    category,
+    isMilitary,
+    onGround: a.alt_baro === 'ground',
+    verticalRateFpm,
+    squawk: a.squawk ?? null,
   };
 }
 

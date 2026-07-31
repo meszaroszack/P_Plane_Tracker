@@ -56,9 +56,10 @@ function Recenter({ home }: { home: HomeLocation }) {
 interface Props {
   home: HomeLocation;
   flights: Flight[];
+  onSelect?: (f: Flight) => void;
 }
 
-export default function MapView({ home, flights }: Props) {
+export default function MapView({ home, flights, onSelect }: Props) {
   const center = useMemo<[number, number]>(
     () => [home.latitude, home.longitude],
     [home.latitude, home.longitude],
@@ -89,15 +90,32 @@ export default function MapView({ home, flights }: Props) {
         {flights.map((f) => {
           const band = altitudeBand(f.altitudeFeet);
           const icon = makePlaneIcon(f.headingDegrees, band);
+          const model = f.aircraftDesc || f.aircraftType;
+          const operator = f.operator || f.airline;
           return (
-            <Marker key={f.id} position={[f.latitude, f.longitude]} icon={icon}>
+            <Marker
+              key={f.id}
+              position={[f.latitude, f.longitude]}
+              icon={icon}
+              eventHandlers={onSelect ? { click: () => onSelect(f) } : undefined}
+            >
               <Popup>
-                <div style={{ minWidth: 180 }}>
-                  <div style={{ fontWeight: 700, fontSize: 16 }}>{displayId(f)}</div>
-                  {f.airline && (
+                <div style={{ minWidth: 200 }}>
+                  <div style={{ fontWeight: 700, fontSize: 16 }}>
+                    {displayId(f)}
+                    {f.isMilitary && (
+                      <span style={{ marginLeft: 6, padding: '1px 5px', background: 'rgba(255,184,77,0.2)', color: 'var(--warn)', borderRadius: 3, fontSize: 10, fontWeight: 700 }}>MIL</span>
+                    )}
+                  </div>
+                  {operator && (
                     <div style={{ color: 'var(--text-dim)', fontSize: 12 }}>
-                      {f.airline}
+                      {operator}
                       {f.flightNumber ? ` · ${f.flightNumber}` : ''}
+                    </div>
+                  )}
+                  {model && (
+                    <div style={{ color: 'var(--text)', fontSize: 12, marginTop: 2 }}>
+                      {model}{f.registration ? ` · ${f.registration}` : ''}
                     </div>
                   )}
                   <div style={{ marginTop: 8, fontSize: 13 }}>
@@ -109,6 +127,11 @@ export default function MapView({ home, flights }: Props) {
                     </div>
                     <div>Distance: {formatDist(f.distanceFromHomeMiles)}</div>
                   </div>
+                  {onSelect && (
+                    <div style={{ marginTop: 8, fontSize: 11, color: 'var(--accent-2)' }}>
+                      Click marker for full details
+                    </div>
+                  )}
                 </div>
               </Popup>
             </Marker>

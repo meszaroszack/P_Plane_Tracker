@@ -15,6 +15,16 @@ export interface Flight {
   timestamp: string;
   distanceFromHomeMiles: number | null;
   withinRadius: boolean;
+  icao24?: string | null;
+  registration?: string | null;
+  aircraftType?: string | null;
+  aircraftDesc?: string | null;
+  operator?: string | null;
+  category?: string | null;
+  isMilitary?: boolean;
+  onGround?: boolean;
+  verticalRateFpm?: number | null;
+  squawk?: string | null;
 }
 
 export interface HomeLocation {

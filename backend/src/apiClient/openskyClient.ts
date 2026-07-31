@@ -37,6 +37,7 @@ import { Flight, FlightDataProvider, HomeLocation } from '../types';
 import { config } from '../utils/config';
 import { bboxAroundPoint, distanceFromHome } from '../utils/distance';
 import { fetchWithTimeout } from '../utils/http';
+import { lookupAirline } from '../utils/lookups';
 
 const OPENSKY_BASE = 'https://opensky-network.org/api';
 const OPENSKY_TOKEN_URL =
@@ -134,21 +135,13 @@ function normalize(state: unknown[], home: HomeLocation): Flight | null {
 
   const distance = distanceFromHome(home, latitude, longitude);
 
-  // Very rough airline guess from callsign prefix (first 3 letters when
-  // callsign looks like `AAL1234`). Origin/destination are not available from
-  // /states/all; the frontend renders them as "—".
-  let airline: string | null = null;
-  let flightNumber: string | null = null;
-  if (callsign && /^[A-Z]{3}\d/.test(callsign)) {
-    airline = callsign.slice(0, 3);
-    flightNumber = callsign.slice(3);
-  }
+  const airlineInfo = lookupAirline(callsign);
 
   return {
     id: `opensky:${icao24}`,
     callsign,
-    airline,
-    flightNumber,
+    airline: airlineInfo.airline,
+    flightNumber: airlineInfo.flightNumber,
     origin: null,
     destination: null,
     latitude,
@@ -159,8 +152,12 @@ function normalize(state: unknown[], home: HomeLocation): Flight | null {
     timestamp,
     distanceFromHomeMiles: Math.round(distance * 10) / 10,
     withinRadius: distance <= home.radiusMiles,
-    // Keep country available for UI fallback via a non-typed field.
-    // (Not part of Flight interface but harmless — TypeScript will strip.)
+    icao24: icao24 || null,
+    operator: airlineInfo.operator,
+    aircraftType: null,
+    aircraftDesc: null,
+    registration: null,
+    onGround: !!state[8],
     ...({ originCountry } as Record<string, unknown>),
   } as Flight;
 }

@@ -6,11 +6,13 @@ interface Props {
   onEditLocation: () => void;
   onQuickRadius?: (miles: number) => void;
   currentRadius?: number;
+  soundEnabled: boolean;
+  onToggleSound: () => void;
 }
 
 const QUICK_RADII = [2, 5, 10, 25, 50];
 
-export default function StatusBar({ data, loading, onEditLocation, onQuickRadius, currentRadius }: Props) {
+export default function StatusBar({ data, loading, onEditLocation, onQuickRadius, currentRadius, soundEnabled, onToggleSound }: Props) {
   let badgeClass = 'badge stable';
   let badgeText = 'STABLE';
   if (data?.error && (!data.flights || data.flights.length === 0)) {
@@ -71,6 +73,21 @@ export default function StatusBar({ data, loading, onEditLocation, onQuickRadius
           </span>
         )}
         <span className={badgeClass}>{badgeText}</span>
+        <button
+          onClick={onToggleSound}
+          title={soundEnabled ? 'Notification sound on' : 'Notification sound muted'}
+          style={{
+            background: soundEnabled ? 'rgba(78,161,255,0.15)' : 'transparent',
+            border: '1px solid var(--border)',
+            color: soundEnabled ? 'var(--accent-2)' : 'var(--text-dim)',
+            padding: '4px 10px',
+            borderRadius: 6,
+            cursor: 'pointer',
+            fontSize: 13,
+          }}
+        >
+          {soundEnabled ? '🔔 Sound' : '🔕 Muted'}
+        </button>
         <button
           onClick={onEditLocation}
           style={{

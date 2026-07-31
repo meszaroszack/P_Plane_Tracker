@@ -3,9 +3,10 @@ import { altitudeBand, cardinal, displayId, formatDist, roundAlt } from '../util
 
 interface Props {
   flights: Flight[];
+  onSelect?: (f: Flight) => void;
 }
 
-export default function FlightList({ flights }: Props) {
+export default function FlightList({ flights, onSelect }: Props) {
   return (
     <aside className="flight-list">
       <header>
@@ -24,30 +25,56 @@ export default function FlightList({ flights }: Props) {
         )}
         {flights.map((f) => {
           const band = altitudeBand(f.altitudeFeet);
-          const origin = f.origin || '—';
-          const dest = f.destination || '—';
-          const airline =
-            f.airline && f.flightNumber
+          const hasRoute = f.origin || f.destination;
+          const airlineLine =
+            f.operator ||
+            (f.airline && f.flightNumber
               ? `${f.airline} · ${f.flightNumber}`
-              : f.airline || '';
+              : f.airline || '');
+          const modelLine = f.aircraftDesc || f.aircraftType;
+          const vr = f.verticalRateFpm;
+          const trend =
+            vr == null || Math.abs(vr) < 100
+              ? ''
+              : vr > 0
+                ? ` ↑${Math.abs(Math.round(vr / 100)) * 100}fpm`
+                : ` ↓${Math.abs(Math.round(vr / 100)) * 100}fpm`;
           return (
-            <div key={f.id} className={`flight-row alt-${band}`}>
+            <div
+              key={f.id}
+              className={`flight-row alt-${band}`}
+              onClick={() => onSelect?.(f)}
+              style={{ cursor: onSelect ? 'pointer' : 'default' }}
+            >
               <div>
                 <div className="id">
                   <span className="band" />
                   {displayId(f)}
+                  {f.isMilitary && (
+                    <span style={{ marginLeft: 6, padding: '1px 5px', background: 'rgba(255,184,77,0.2)', color: 'var(--warn)', borderRadius: 3, fontSize: 10, fontWeight: 700, verticalAlign: 'middle' }}>MIL</span>
+                  )}
                 </div>
-                {airline && <div className="airline">{airline}</div>}
+                {airlineLine && <div className="airline">{airlineLine}</div>}
+                {f.registration && (
+                  <div className="airline" style={{ fontFamily: 'ui-monospace, SFMono-Regular, Menlo, monospace', fontSize: 11 }}>{f.registration}</div>
+                )}
               </div>
               <div>
-                <div className="route">
-                  <span>{origin}</span>
-                  <span className="arrow">→</span>
-                  <span>{dest}</span>
-                </div>
+                {modelLine ? (
+                  <div className="route" style={{ fontSize: 14 }}>{modelLine}</div>
+                ) : hasRoute ? (
+                  <div className="route">
+                    <span>{f.origin || '—'}</span>
+                    <span className="arrow">→</span>
+                    <span>{f.destination || '—'}</span>
+                  </div>
+                ) : (
+                  <div className="route" style={{ color: 'var(--text-dim)' }}>Aircraft —</div>
+                )}
                 <div className="meta">
-                  Heading {cardinal(f.headingDegrees)}
-                  {f.headingDegrees != null && ` (${Math.round(f.headingDegrees)}°)`}
+                  {cardinal(f.headingDegrees)}
+                  {f.headingDegrees != null && ` · ${Math.round(f.headingDegrees)}°`}
+                  {trend}
                 </div>
               </div>
               <div className="stats">

@@ -78,6 +78,11 @@ export default function App() {
         data={data}
         loading={loading}
         onEditLocation={() => setShowLocation(true)}
+        currentRadius={home?.radiusMiles}
+        onQuickRadius={(miles) => {
+          if (!home) return;
+          saveHome({ ...home, radiusMiles: miles });
+        }}
       />
       <div className="body">
         {home ? (

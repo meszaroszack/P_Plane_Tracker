@@ -4,9 +4,13 @@ interface Props {
   data: FlightsResponse | null;
   loading: boolean;
   onEditLocation: () => void;
+  onQuickRadius?: (miles: number) => void;
+  currentRadius?: number;
 }
 
-export default function StatusBar({ data, loading, onEditLocation }: Props) {
+const QUICK_RADII = [2, 5, 10, 25, 50];
+
+export default function StatusBar({ data, loading, onEditLocation, onQuickRadius, currentRadius }: Props) {
   let badgeClass = 'badge stable';
   let badgeText = 'STABLE';
   if (data?.error && (!data.flights || data.flights.length === 0)) {
@@ -44,6 +48,28 @@ export default function StatusBar({ data, loading, onEditLocation }: Props) {
           Source <b style={{ color: 'var(--text)' }}>{provider}</b>
         </span>
         {loading && <span style={{ color: 'var(--accent-2)' }}>updating…</span>}
+        {onQuickRadius && (
+          <span style={{ display: 'inline-flex', gap: 4 }}>
+            {QUICK_RADII.map((r) => (
+              <button
+                key={r}
+                onClick={() => onQuickRadius(r)}
+                style={{
+                  background: currentRadius === r ? 'var(--accent)' : 'transparent',
+                  color: currentRadius === r ? 'white' : 'var(--text-dim)',
+                  border: '1px solid var(--border)',
+                  padding: '3px 8px',
+                  borderRadius: 5,
+                  cursor: 'pointer',
+                  fontSize: 12,
+                  fontWeight: 600,
+                }}
+              >
+                {r}mi
+              </button>
+            ))}
+          </span>
+        )}
         <span className={badgeClass}>{badgeText}</span>
         <button
           onClick={onEditLocation}

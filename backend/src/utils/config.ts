@@ -50,7 +50,7 @@ export const config = {
   cacheTtlSeconds: num('CACHE_TTL_SECONDS', 12),
 
   // Timeout for outbound API calls.
-  externalTimeoutMs: num('EXTERNAL_TIMEOUT_MS', 5000),
+  externalTimeoutMs: num('EXTERNAL_TIMEOUT_MS', 15000),
 };
 
 export type AppConfig = typeof config;

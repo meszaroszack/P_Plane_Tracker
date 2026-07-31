@@ -165,11 +165,30 @@ function normalize(state: unknown[], home: HomeLocation): Flight | null {
   } as Flight;
 }
 
+async function callOpenSky(url: string, headers: Record<string, string>) {
+  const started = Date.now();
+  try {
+    const res = await fetchWithTimeout(url, { headers }, config.externalTimeoutMs);
+    const elapsed = Date.now() - started;
+    console.log(`[opensky] GET ${url} -> ${res.status} in ${elapsed}ms`);
+    if (!res.ok) {
+      const body = await res.text().catch(() => '');
+      throw new Error(`OpenSky ${res.status}: ${body.slice(0, 200)}`);
+    }
+    return (await res.json()) as { states: unknown[][] | null };
+  } catch (err) {
+    const elapsed = Date.now() - started;
+    const msg = err instanceof Error ? err.message : String(err);
+    console.warn(`[opensky] fetch failed after ${elapsed}ms: ${msg}`);
+    throw err;
+  }
+}
+
 export const openskyProvider: FlightDataProvider = {
   name: 'OpenSky',
   async fetchFlightsNear(home: HomeLocation): Promise<Flight[]> {
     const bbox = bboxAroundPoint(home.latitude, home.longitude, home.radiusMiles);
-    const url =
+    const bboxUrl =
       `${OPENSKY_BASE}/states/all` +
       `?lamin=${bbox.lamin}&lomin=${bbox.lomin}` +
       `&lamax=${bbox.lamax}&lomax=${bbox.lomax}`;
@@ -180,19 +199,24 @@ export const openskyProvider: FlightDataProvider = {
     });
     const headers = buildAuthHeaders(token);
 
-    const res = await fetchWithTimeout(url, { headers }, config.externalTimeoutMs);
-    if (!res.ok) {
-      throw new Error(`OpenSky ${res.status}: ${await res.text().catch(() => '')}`);
+    // Primary: bbox query (cheap and precise).
+    // Fallback: global /states/all filtered client-side — some anonymous
+    // clients see the bbox endpoint return slow / empty responses while the
+    // global endpoint still works.
+    let json: { states: unknown[][] | null };
+    try {
+      json = await callOpenSky(bboxUrl, headers);
+    } catch (bboxErr) {
+      console.warn('[opensky] bbox call failed, retrying global /states/all');
+      json = await callOpenSky(`${OPENSKY_BASE}/states/all`, headers);
     }
-    const json = (await res.json()) as { states: unknown[][] | null };
-    const states = Array.isArray(json.states) ? json.states : [];
 
+    const states = Array.isArray(json.states) ? json.states : [];
     const flights: Flight[] = [];
     for (const s of states) {
       const f = normalize(s, home);
       if (f && f.withinRadius) flights.push(f);
     }
-    // Nearest first.
     flights.sort(
       (a, b) => (a.distanceFromHomeMiles ?? 1e9) - (b.distanceFromHomeMiles ?? 1e9),
     );

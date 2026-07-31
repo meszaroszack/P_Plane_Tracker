@@ -1,5 +1,6 @@
 import type { Flight } from '../types';
 import { cardinal, displayId, formatDist, roundAlt } from '../utils';
+import PlanePhoto from './PlanePhoto';
 
 interface Props {
   flight: Flight | null;
@@ -24,7 +25,19 @@ export default function FlightDetails({ flight, onClose }: Props) {
     vr == null ? null : vr > 100 ? `↑ climbing ${Math.round(vr)} fpm` : vr < -100 ? `↓ descending ${Math.round(Math.abs(vr))} fpm` : 'level';
   return (
     <div className="location-modal" onClick={onClose}>
-      <div className="card" onClick={(e) => e.stopPropagation()} style={{ minWidth: 360 }}>
+      <div className="card" onClick={(e) => e.stopPropagation()} style={{ minWidth: 420, maxWidth: 520 }}>
+        <div style={{ marginBottom: 14, marginLeft: -32, marginRight: -32, marginTop: -28 }}>
+          <div style={{ position: 'relative' }}>
+            <PlanePhoto flight={f} size="large" showCredit />
+            <button
+              className="secondary"
+              onClick={onClose}
+              style={{ position: 'absolute', top: 8, right: 8, padding: '4px 10px', fontSize: 13, background: 'rgba(11,16,32,0.75)' }}
+            >
+              Close
+            </button>
+          </div>
+        </div>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
           <div>
             <h2 style={{ marginBottom: 2 }}>{displayId(f)}</h2>
@@ -35,7 +48,6 @@ export default function FlightDetails({ flight, onClose }: Props) {
               )}
             </p>
           </div>
-          <button className="secondary" onClick={onClose} style={{ padding: '4px 10px', fontSize: 14 }}>Close</button>
         </div>
         <div style={{ marginTop: 14, borderTop: '1px solid var(--border)', paddingTop: 8 }}>
           <Row label="Aircraft" value={f.aircraftDesc || f.aircraftType} />

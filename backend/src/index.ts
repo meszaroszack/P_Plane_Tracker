@@ -4,6 +4,7 @@ import path from 'path';
 import fs from 'fs';
 import flightsRouter from './routes/flights';
 import healthRouter from './routes/health';
+import photoRouter from './routes/photo';
 import { config } from './utils/config';
 
 const app = express();
@@ -12,6 +13,7 @@ app.use(express.json());
 
 app.use('/api/flights', flightsRouter);
 app.use('/api/health', healthRouter);
+app.use('/api/photo', photoRouter);
 
 // Serve built frontend if present. In Railway we run `npm run build` which
 // builds the frontend into frontend/dist and this backend serves it.

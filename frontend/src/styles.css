@@ -155,13 +155,121 @@ body,
   flex: 1;
 }
 
+/* Featured card: nearest plane, large photo. */
+.flight-featured {
+  display: grid;
+  grid-template-columns: 1fr;
+  padding: 12px 14px 14px;
+  border-bottom: 2px solid var(--border);
+  background: linear-gradient(180deg, rgba(78, 161, 255, 0.08) 0%, transparent 100%);
+}
+.flight-featured:hover {
+  background: linear-gradient(180deg, rgba(78, 161, 255, 0.14) 0%, transparent 100%);
+}
+.featured-photo {
+  border-radius: 8px;
+  overflow: hidden;
+  box-shadow: 0 4px 18px rgba(0, 0, 0, 0.4);
+  margin-bottom: 12px;
+}
+.featured-badge {
+  display: inline-block;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: rgba(124, 211, 255, 0.15);
+  color: var(--accent-2);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.4px;
+  text-transform: uppercase;
+  margin-bottom: 8px;
+}
+.featured-id {
+  font-size: 24px;
+  font-weight: 800;
+  letter-spacing: 0.5px;
+  margin-bottom: 4px;
+}
+.featured-route {
+  font-size: 20px;
+  font-weight: 600;
+  margin-bottom: 4px;
+}
+.featured-route .arrow {
+  color: var(--text-dim);
+  margin: 0 8px;
+}
+.featured-model {
+  font-size: 15px;
+  color: var(--text);
+  margin-bottom: 4px;
+}
+.featured-meta {
+  font-size: 13px;
+  color: var(--text-dim);
+  display: flex;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+.featured-stats {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 10px;
+  padding-top: 10px;
+  border-top: 1px solid var(--border);
+}
+.featured-stats > div {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.featured-stats .stat-label {
+  font-size: 10px;
+  color: var(--text-dim);
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+}
+.featured-stats .stat-value {
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--text);
+}
+
+.mil-badge {
+  margin-left: 6px;
+  padding: 1px 6px;
+  background: rgba(255, 184, 77, 0.2);
+  color: var(--warn);
+  border-radius: 3px;
+  font-size: 10px;
+  font-weight: 700;
+  vertical-align: middle;
+}
+
 .flight-row {
   display: grid;
-  grid-template-columns: 1.2fr 1.6fr 1fr;
+  grid-template-columns: 110px 1fr 90px;
   align-items: center;
-  padding: 12px 20px;
+  padding: 10px 14px;
   border-bottom: 1px solid var(--border);
-  gap: 8px;
+  gap: 12px;
+}
+.row-photo {
+  width: 100%;
+  border-radius: 6px;
+  overflow: hidden;
+}
+.row-body {
+  min-width: 0;
+}
+.row-model {
+  color: var(--text);
+  font-size: 13px;
+  margin-top: 2px;
+}
+.flight-row .route.dim {
+  color: var(--text-dim);
+  font-size: 14px;
 }
 .flight-row:hover {
   background: var(--row-hover);
